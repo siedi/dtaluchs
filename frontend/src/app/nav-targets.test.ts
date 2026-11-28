@@ -30,6 +30,15 @@ describe("navTargets", () => {
     const list = navTargets(false, [{ to: "/a", label: "A", end: true }, { to: "/b", label: "B" }], t)
     expect(list.map((x) => x.end)).toEqual([true, false])
   })
+  it("shows a host's barLabel in the bar, its label otherwise; the core's pages have none of their own", () => {
+    const list = navTargets(true, [{ to: "/a", label: "Lang-Wort", barLabel: "Lang" }, { to: "/b", label: "B" }, { to: "/c", label: "C", barLabel: "" }], t)
+    expect(list.map((x) => [x.label, x.barLabel, x.barName])).toEqual([
+      ...list.slice(0, 4).map((x) => [x.label, x.label, undefined]),
+      ["Lang-Wort", "Lang", "Lang-Wort"],
+      ["B", "B", undefined],
+      ["C", "C", undefined],
+    ])
+  })
   it("gives a target without icon the neutral one, a given icon stays", () => {
     const mine = "mine"
     const list = navTargets(false, [{ to: "/a", label: "A", icon: mine }, { to: "/b", label: "B" }], t)

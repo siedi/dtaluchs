@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import type { Meta } from "@/shared/meta/types"
 import { formatInput, formatNumber, formatValueOrDash } from "@/shared/time/format"
 import { seriesLink } from "@/shared/time/links"
-import { DAY, presetRange } from "@/shared/time/range"
+import { presetOf, presetRange } from "@/shared/time/range"
 import { lastValues, latestFields } from "./overview"
 import { useLatest } from "./queries"
 import { readShape, saveShape } from "./shape"
@@ -48,7 +48,7 @@ export function LatestSection({ meta, stock }: { meta: Meta; stock: Stock }) {
 
   const action = (
     <Button asChild variant="outline">
-      <Link to={seriesLink(presetRange(stock, 2 * DAY))}>{t("overview.now.last48")}</Link>
+      <Link to={seriesLink(presetRange(stock, presetOf("h48")))}>{t("overview.now.last48")}</Link>
     </Button>
   )
 

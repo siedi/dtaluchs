@@ -48,6 +48,7 @@ export function MoreSheet({ targets, open, onOpenChange, triggerClassName, child
               to={n.to}
               end={n.end}
               onClick={() => onOpenChange(false)}
+              aria-label={n.barName}
               className={({ isActive }) =>
                 `text-md text-text focus-visible:outline-brand relative flex h-12 items-center gap-3 px-4 focus-visible:-outline-offset-2 ${
                   isActive ? "bg-accent-soft font-medium before:border-mark before:absolute before:inset-y-2 before:left-0 before:border-l-2 [&_svg]:text-mark" : "hover:bg-accent-soft [&_svg]:text-text-2"
@@ -55,7 +56,7 @@ export function MoreSheet({ targets, open, onOpenChange, triggerClassName, child
               }
             >
               {n.icon}
-              {n.label}
+              {n.barLabel}
             </NavLink>
           ))}
         </DialogPrimitive.Content>

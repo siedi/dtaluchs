@@ -6,8 +6,11 @@ import type { ReactNode } from "react"
 import { matchPath, resolvePath } from "react-router"
 import type { NavItem } from "./Header"
 
-/** One entry of the navigation: what the tabs of the head and the bar at the bottom both show. */
-export type NavTarget = { to: string; label: string; end: boolean; icon: ReactNode; importDot: boolean }
+/**
+ * One entry of the navigation: what the tabs of the head and the bar at the bottom both show. `barLabel` is the word of the
+ * bar and the sheet "Mehr"; `barName` is the name a screen reader hears there, `label`, set only when the word differs.
+ */
+export type NavTarget = { to: string; label: string; barLabel: string; barName: string | undefined; end: boolean; icon: ReactNode; importDot: boolean }
 
 const icon = (Icon: LucideIcon) => createElement(Icon, { "aria-hidden": true, className: "size-5" })
 
@@ -21,12 +24,22 @@ const PAGES = [
 /** Whether the bar has any target: the core's pages belong to a plant, so outside one only the host's count. The one place that says it. */
 export const hasNavTargets = (plant: boolean, extra: NavItem[]): boolean => plant || extra.length > 0
 
-/** The core's pages (not outside a plant), then the host's `navExtra`; a host target without an icon gets a neutral circle. */
+/** The core's pages (not outside a plant), then the host's `navExtra`; a host target without an icon gets a neutral circle, one without `barLabel` (or with an empty one) its `label` in the bar. */
 export function navTargets(plant: boolean, extra: NavItem[], t: TFunction): NavTarget[] {
   const core = plant
-    ? PAGES.map((p) => ({ to: p.to, label: t(`app.nav.${p.key}`), end: p.end, icon: icon(p.icon), importDot: p.key === "import" }))
+    ? PAGES.map((p) => {
+        const label = t(`app.nav.${p.key}`)
+        return { to: p.to, label, barLabel: label, barName: undefined, end: p.end, icon: icon(p.icon), importDot: p.key === "import" }
+      })
     : []
-  return [...core, ...extra.map((n) => ({ to: n.to, label: n.label, end: n.end ?? false, icon: n.icon ?? icon(Circle), importDot: false }))]
+  return [
+    ...core,
+    ...extra.map((n) => {
+      // An empty word would leave the bar with the symbol alone.
+      const barLabel = n.barLabel || n.label
+      return { to: n.to, label: n.label, barLabel, barName: barLabel === n.label ? undefined : n.label, end: n.end ?? false, icon: n.icon ?? icon(Circle), importDot: false }
+    }),
+  ]
 }
 
 /** Up to five targets all stand in the bar; with more, four stand there and the rest goes under "Mehr". */

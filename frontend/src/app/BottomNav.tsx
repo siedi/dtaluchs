@@ -42,9 +42,11 @@ export function BottomNav({ plant, navExtra }: { plant: boolean; navExtra: NavIt
           key={n.to}
           to={n.to}
           end={n.end}
+          // A shorter word in the bar: the name stays the one of the tab in the head.
+          aria-label={n.barName}
           className={({ isActive }) => item(isActive)}
         >
-          <Face icon={n.icon} label={n.label}>
+          <Face icon={n.icon} label={n.barLabel}>
             {n.importDot && <ImportDot bar />}
           </Face>
         </NavLink>

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { Segments } from "@/components/Segments"
 import { Button } from "@/components/ui/button"
 import { RangePopover } from "./RangePopover"
-import { matchRange, presetRange, type Preset, type TimeRange } from "./range"
+import { matchRange, presetOf, presetRange, type Preset, type TimeRange } from "./range"
 
 interface Props {
   presets: readonly Preset[]
@@ -43,7 +43,7 @@ export function RangeBar({ presets, range, stock, onRange, canBack, onBack, lead
           label={t("range.presetsLabel")}
           value={presets.find((p) => p.key === active)?.key ?? null}
           options={presets.map((p) => ({ value: p.key, label: t(`range.presets.${p.key}`) }))}
-          onChange={(key) => onRange(presetRange(stock, presets.find((p) => p.key === key)?.span ?? null))}
+          onChange={(key) => onRange(presetRange(stock, presets.find((p) => p.key === key) ?? presetOf("all")))}
         />
         {/* Range and Back stay together when the left side wraps; what follows them is its own element and wraps on its own. */}
         <div className="flex items-center gap-2">

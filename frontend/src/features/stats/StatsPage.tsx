@@ -17,7 +17,7 @@ import type { Period, StatsResponse } from "@/shared/stats/types"
 import { RangeBar } from "@/shared/time/RangeBar"
 import { formatNumber, formatTime } from "@/shared/time/format"
 import { seriesLink } from "@/shared/time/links"
-import { DAY, presetRange, PRESETS, rangeFromParams, type TimeRange } from "@/shared/time/range"
+import { presetOf, presetRange, PRESETS, rangeFromParams, type TimeRange } from "@/shared/time/range"
 import { KindsBlock } from "./KindsBlock"
 import { PeriodTable } from "./PeriodTable"
 import { RunsTable } from "./RunsTable"
@@ -51,7 +51,7 @@ function StatsView({ stock }: { stock: NonNullable<Meta["range"]> }) {
   const [params, setParams] = useSearchParams()
   const show = showOf(params, ALLOWED)
   const table = show === "table"
-  const range = useMemo(() => rangeFromParams(params, stock, 30 * DAY), [params, stock])
+  const range = useMemo(() => rangeFromParams(params, stock, presetOf("d30")), [params, stock])
   const chosen = parsePeriod(params.get("period"))
   const period = chosen ?? autoPeriod(range)
 
@@ -92,7 +92,7 @@ function StatsView({ stock }: { stock: NonNullable<Meta["range"]> }) {
         title={t("stats.emptyRange")}
         text={t("stats.stockSpan", { from: formatTime(stock.first_ts), to: formatTime(stock.last_ts) })}
         action={t("stats.wholeStock")}
-        onAction={() => update({ range: presetRange(stock, null), period: null })}
+        onAction={() => update({ range: presetRange(stock, presetOf("all")), period: null })}
       />
     )
   } else {

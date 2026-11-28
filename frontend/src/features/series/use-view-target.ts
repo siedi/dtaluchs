@@ -4,7 +4,7 @@ import type { SetURLSearchParams } from "react-router"
 import { toast } from "sonner"
 import type { FieldInfo, Meta } from "@/shared/meta/types"
 import { keepShow, KEPT } from "@/shared/show/show"
-import { DAY, rangeFromParams } from "@/shared/time/range"
+import { presetOf, rangeFromParams } from "@/shared/time/range"
 import type { Layout, TimeRange } from "./types"
 import { defaultLayout, encodeLayout, layoutOfView } from "./view"
 import { useViews } from "./views/queries"
@@ -46,7 +46,7 @@ export function useViewTarget(params: URLSearchParams, setParams: SetURLSearchPa
     if (target) setParams(keepShow(viewSearch(target), params), { replace: true })
     else if (viewOnly && views.isSuccess) {
       toast.error(t("views.notFound"))
-      setParams(keepShow(searchOf(rangeFromParams(params, stock, 2 * DAY), defaultLayout(fields), null), params), { replace: true })
+      setParams(keepShow(searchOf(rangeFromParams(params, stock, presetOf("h48")), defaultLayout(fields), null), params), { replace: true })
     }
   }, [target, viewOnly, views.isSuccess, viewSearch, setParams, params, stock, fields, t])
   const current = (vid !== null && list?.find((v) => v.id === vid)) || null

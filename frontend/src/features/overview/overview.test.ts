@@ -51,10 +51,11 @@ describe("ranges", () => {
     expect(r.d30).toEqual(r.d7)
   })
 
-  it("counts 7 and 30 days back from the end", () => {
+  it("counts 7 and 30 whole days back from the end, like the presets", () => {
+    // 11.04.1970 01:00 in Berlin (CET): the 7 days begin 05.04. 00:00, the 30 days 13.03. 00:00
     const r = statsRanges({ first_ts: 0, last_ts: 100 * DAY })
-    expect(r.d7).toEqual({ from: 100 * DAY + 1 - 7 * DAY, to: 100 * DAY + 1 })
-    expect(r.d30.from).toBe(100 * DAY + 1 - 30 * DAY)
+    expect(r.d7).toEqual({ from: 94 * DAY - 3600, to: 100 * DAY + 1 })
+    expect(r.d30.from).toBe(71 * DAY - 3600)
   })
 
   it("takes the first 48 h of a firmware, cut at the end of the stock", () => {

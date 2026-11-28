@@ -1,7 +1,7 @@
 // Logic of the start page: which fields to ask for, which ranges the
 // jumps open, how firmware names and gaps read.
 import type { FieldInfo } from "@/shared/meta/types"
-import { DAY, presetRange, PRESETS, type TimeRange } from "@/shared/time/range"
+import { DAY, presetOf, presetRange, type TimeRange } from "@/shared/time/range"
 import { zoneFormat } from "@/shared/time/zone"
 import type { FirmwareInfo, GapInfo, SeriesResponse } from "./types"
 
@@ -41,12 +41,7 @@ export function lastValues(res: SeriesResponse, ids: readonly string[]): Record<
 
 /** The 7 and 30 days of the tiles, as the range bar presets cut them. */
 export function statsRanges(stock: Stock): { d7: TimeRange; d30: TimeRange } {
-  const span = (key: string) => {
-    const preset = PRESETS.find((p) => p.key === key)
-    if (!preset) throw new Error(`Preset ${key} missing in PRESETS`)
-    return preset.span
-  }
-  return { d7: presetRange(stock, span("d7")), d30: presetRange(stock, span("d30")) }
+  return { d7: presetRange(stock, presetOf("d7")), d30: presetRange(stock, presetOf("d30")) }
 }
 
 export function firmwareRange(fw: FirmwareInfo, stock: Stock): TimeRange {

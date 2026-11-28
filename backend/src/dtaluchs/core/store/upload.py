@@ -24,6 +24,8 @@ HASH_CHARS = 8
 NAME_CHARS = 80
 SUFFIX = ".dta"
 PART = ".part"
+# The serial number of the controller, as the USB export puts it in front of its file names.
+SERIAL = re.compile(r"(?<!\d)\d{6}-\d{3}(?!\d)")
 
 
 @dataclass(frozen=True)
@@ -37,9 +39,14 @@ def upload_dir(data_dir: Path) -> Path:
 
 
 def stored_name(name: str, sha256: str) -> str:
-    """`<name without .dta, cleaned, at most 80 characters>_<first 8 of the SHA-256>.dta`."""
+    """`<name without .dta, cleaned, at most 80 characters>_<first 8 of the SHA-256>.dta`.
+
+    A serial number in the name becomes `usb`: the import log shows the name, and anyone who may read
+    the import page of a plant would see it.
+    """
     stem = name[: -len(SUFFIX)] if name.lower().endswith(SUFFIX) else name
-    stem = re.sub(r"[^A-Za-z0-9._-]", "_", stem)[:NAME_CHARS]
+    stem = re.sub(r"[^A-Za-z0-9._-]", "_", stem)
+    stem = SERIAL.sub("usb", stem)[:NAME_CHARS]
     return f"{stem}_{sha256[:HASH_CHARS]}{SUFFIX}"
 
 

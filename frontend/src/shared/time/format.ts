@@ -12,14 +12,17 @@ export function formatTime(ts: number): string {
   return zoneFormat("full", FULL).format(new Date(ts * 1000))
 }
 
-/** Axis label of a tick, coarser the longer the visible span. */
+/**
+ * Axis label of a tick, coarser the longer the visible span. Above 3 days a label names the day, so only a
+ * tick at midnight gets one: uPlot puts ticks every 12 h on a wide chart, and the one at noon would repeat it.
+ */
 export function formatTick(ts: number, span: number): string {
   const d = new Date(ts * 1000)
-  if (span <= 3 * DAY) {
-    const p = parts(ts)
-    return p.hour === 0 && p.minute === 0 ? zoneFormat("dayMonth", DAY_MONTH).format(d) : zoneFormat("hourMinute", HOUR_MINUTE).format(d)
-  }
-  return span <= 120 * DAY ? zoneFormat("dayMonth", DAY_MONTH).format(d) : zoneFormat("monthYear", MONTH_YEAR).format(d)
+  if (span > 120 * DAY) return zoneFormat("monthYear", MONTH_YEAR).format(d)
+  const p = parts(ts)
+  const midnight = p.hour === 0 && p.minute === 0
+  if (midnight) return zoneFormat("dayMonth", DAY_MONTH).format(d)
+  return span <= 3 * DAY ? zoneFormat("hourMinute", HOUR_MINUTE).format(d) : ""
 }
 
 // One formatter per number of digits, made once: a new one per call cost 2637 ms for 200 000 numbers against 60 ms.

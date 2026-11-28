@@ -470,25 +470,20 @@ check("Tastatur: Tab erreicht jede Fläche mit Fokusrahmen, Pfeile und Plus/Minu
   const want = (await areas(o.page)).map((a) => a.label)
   ok("drei Flächen", want.length === 3, JSON.stringify(want))
   const reached = []
-  if (browser.browserType().name() === "chromium") {
-    for (let n = 0; n < 120 && reached.length < want.length; n++) {
-      await o.page.keyboard.press("Tab")
-      const label = await o.page.evaluate(() => (document.activeElement?.matches('.u-over[role="group"]') ? document.activeElement.getAttribute("aria-label") : null))
-      if (label && !reached.includes(label)) reached.push(label)
-    }
-  } else {
-    // WebKit leaves the page with Alt + Tab at the name of a field in the side column, also without the stops of the
-    // areas (measured 2026-11-03): the areas get the focus by script after a key, so :focus-visible holds.
-    await o.page.keyboard.press("Shift")
-    for (let n = 0; n < want.length; n++) {
-      reached.push(await o.page.evaluate((n) => {
-        const el = document.querySelectorAll('.u-over[role="group"]')[n]
-        el.focus()
-        return document.activeElement === el && el.tabIndex === 0 ? el.getAttribute("aria-label") : null
-      }, n))
-    }
+  // Also over the names of the side column, whose card opens with the focus: in WebKit the Tab from such a name once
+  // ended on the body.
+  let body = 0
+  for (let n = 0; n < 120 && reached.length < want.length; n++) {
+    await o.page.keyboard.press("Tab")
+    const at = await o.page.evaluate(() => {
+      const el = document.activeElement
+      return { label: el?.matches('.u-over[role="group"]') ? el.getAttribute("aria-label") : null, body: el === document.body }
+    })
+    if (at.label && !reached.includes(at.label)) reached.push(at.label)
+    if (at.body) body++
   }
   expect("Tab erreicht jede Fläche", reached, want)
+  expect("Tab landet nie auf body", body, 0)
   ok("aria-label nach der Regel", want.every((l) => /^(Diagramm \d|Signalbereich), Zeitraum verschieben mit Pfeiltasten, zoomen mit Plus und Minus$/.test(l)), JSON.stringify(want))
   const ring = await o.page.evaluate(() => {
     const el = document.activeElement

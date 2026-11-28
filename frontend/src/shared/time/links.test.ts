@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { seriesLink, statsLink } from "./links"
-import { rangeFromParams } from "./range"
+import { presetOf, rangeFromParams } from "./range"
 
 const stock = { first_ts: 0, last_ts: 1_000_000 }
 
@@ -15,7 +15,7 @@ describe("links", () => {
     for (const link of [seriesLink(range), statsLink(range)]) {
       const params = new URL(link, "http://x").searchParams
       expect([...params.keys()].sort()).toEqual(["from", "to"])
-      expect(rangeFromParams(params, stock, null)).toEqual(range)
+      expect(rangeFromParams(params, stock, presetOf("all"))).toEqual(range)
     }
   })
 })

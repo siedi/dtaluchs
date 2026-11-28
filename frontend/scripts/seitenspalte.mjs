@@ -53,6 +53,11 @@ async function open(browser, { hasTouch = false, dark = false, width = 1280, sea
 const rows = (page) =>
   page.evaluate(() => {
     const r2 = (x) => Math.round(x * 2) / 2
+    const opacity = (el) => {
+      let o = 1
+      for (let e = el; e; e = e.parentElement) o *= parseFloat(getComputedStyle(e).opacity)
+      return o
+    }
     const box = (el) => {
       if (!el) return null
       const b = el.getBoundingClientRect()
@@ -70,7 +75,8 @@ const rows = (page) =>
         row: box(row),
         name: box(name),
         value: style.display === "none" ? null : { box: box(value), text: value.textContent, textRight: r2(range.getBoundingClientRect().right), padLeft: parseFloat(style.paddingLeft) },
-        remove: getComputedStyle(remove).visibility === "visible" ? box(remove) : null,
+        // The × hides by opacity, so it stays in the tab order; counted over the ancestors.
+        remove: opacity(remove) > 0 ? box(remove) : null,
         info: box(row.querySelector("[data-field-info]")),
       }
     })

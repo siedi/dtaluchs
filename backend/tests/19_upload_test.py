@@ -64,6 +64,37 @@ def test_stored_name_is_a_pure_function() -> None:
     assert stored_name("a" * 200 + ".dta", digest) == "a" * 80 + "_3f9a1c2e.dta"
 
 
+def test_stored_name_drops_the_serial_number() -> None:
+    """The USB export of the controller names its files `<serial>_<YYMMDD>_<HHMM>`; the serial becomes `usb`."""
+    digest = "3f9a1c2e" + "0" * 56
+    assert stored_name("123456-789_261014_1635.dta", digest) == "usb_261014_1635_3f9a1c2e.dta"
+    assert (
+        stored_name("123456-789_261014_1635_sek.dta", digest) == "usb_261014_1635_sek_3f9a1c2e.dta"
+    )
+    assert stored_name("123456-789_SekLog_1.dta", digest) == "usb_SekLog_1_3f9a1c2e.dta"
+    assert stored_name("wp 123456-789 kopie.dta", digest) == "wp_usb_kopie_3f9a1c2e.dta"
+    assert stored_name("123456-789.dta", digest) == "usb_3f9a1c2e.dta"
+    assert stored_name("123456-789_123456-790.dta", digest) == "usb_usb_3f9a1c2e.dta"
+    # Only six digits, a hyphen and three digits; longer runs of digits are something else.
+    assert stored_name("1234567-789_x.dta", digest) == "1234567-789_x_3f9a1c2e.dta"
+    assert stored_name("123456-7890_x.dta", digest) == "123456-7890_x_3f9a1c2e.dta"
+    assert stored_name("luxtronik_251012_0600.dta", digest) == "luxtronik_251012_0600_3f9a1c2e.dta"
+    # Dropped before the name is cut, so no part of a serial is left at the end.
+    assert stored_name("a" * 75 + "123456-789.dta", digest) == "a" * 75 + "usb_3f9a1c2e.dta"
+    assert stored_name("a" * 78 + "123456-789.dta", digest) == "a" * 78 + "us_3f9a1c2e.dta"
+
+
+async def test_a_serial_number_in_the_name_is_not_stored(
+    api_client: httpx.AsyncClient, settings: Settings
+) -> None:
+    data = SAMPLE.read_bytes()
+    response = await put(api_client, "123456-789_261014_1635.dta", data)
+    assert response.status_code == 201
+    expected = f"usb_261014_1635_{sha(data)[:8]}.dta"
+    assert response.json() == {"name": expected, "status": "stored"}
+    assert [f.name for f in stored_files(settings)] == [expected]
+
+
 async def test_valid_file_is_stored_under_upload(
     api_client: httpx.AsyncClient, settings: Settings
 ) -> None:

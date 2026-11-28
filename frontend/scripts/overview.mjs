@@ -17,7 +17,19 @@ const DAY = 86400
 const meta = await (await fetch(`${base}/api/meta`)).json()
 const { first_ts, last_ts } = meta.range
 const to = last_ts + 1
-const preset = (span) => ({ from: Math.max(first_ts, to - span * DAY), to })
+const ZONE = (await (await fetch(`${base}/api/config`)).json()).timezone
+// Offset of the zone at `ts` in seconds, from the clock the zone shows.
+const offsetAt = (ts) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: ZONE, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" })
+    .formatToParts(new Date(ts * 1000)).map(({ type, value }) => [type, Number(value)]))
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) / 1000 - ts
+}
+// "7 T" and "30 T" are whole days in the zone of the installation: from 00:00 of the day `days − 1` before the last record.
+const preset = (days) => {
+  const last = new Date((last_ts + offsetAt(last_ts)) * 1000)
+  const wall = Date.UTC(last.getUTCFullYear(), last.getUTCMonth(), last.getUTCDate() - (days - 1)) / 1000
+  return { from: Math.max(first_ts, wall - offsetAt(wall - offsetAt(wall))), to }
+}
 const R7 = preset(7)
 const R30 = preset(30)
 

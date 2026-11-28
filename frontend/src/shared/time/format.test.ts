@@ -47,8 +47,14 @@ describe("times in the zone of the installation", () => {
   it("labels ticks coarser for longer spans", () => {
     const midnight = Date.UTC(2026, 9, 12, 22) / 1000 // 00:00 in Berlin, 22:00 UTC
     expect([formatTick(TS, 86_400), formatTick(midnight, 86_400)]).toEqual(["09:43", "13.10."])
-    expect(formatTick(TS, 30 * 86_400)).toBe("13.10.")
+    expect(formatTick(midnight, 30 * 86_400)).toBe("13.10.")
     expect(formatTick(TS, 400 * 86_400)).toBe("Okt. 26")
+  })
+
+  it("labels only the midnight tick above 3 days, so the tick at noon does not repeat the day", () => {
+    const noon = Date.UTC(2026, 9, 13, 10) / 1000 // 12:00 in Berlin
+    expect([formatTick(noon, 7 * 86_400), formatTick(Date.UTC(2026, 9, 12, 22) / 1000, 7 * 86_400)]).toEqual(["", "13.10."])
+    expect(formatTick(noon, 2 * 86_400)).toBe("12:00")
   })
 
   it("takes the midnight of a tick in the zone", () => {

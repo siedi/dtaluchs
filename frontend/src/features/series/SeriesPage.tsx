@@ -20,7 +20,7 @@ import { ShowSwitch } from "@/shared/show/ShowSwitch"
 import { keepShow, seriesShows, showOf, withShow, withWhen } from "@/shared/show/show"
 import { RangeBar } from "@/shared/time/RangeBar"
 import { formatDuration, formatTime } from "@/shared/time/format"
-import { DAY, presetRange, PRESETS, rangeFromParams } from "@/shared/time/range"
+import { presetOf, presetRange, PRESETS, rangeFromParams } from "@/shared/time/range"
 import { ComparePopover } from "./ComparePopover"
 import { DragLayer, NewZone } from "./DragLayer"
 import { FieldPicker } from "./FieldPicker"
@@ -71,7 +71,7 @@ function SeriesView({ meta, stock }: { meta: Meta; stock: NonNullable<Meta["rang
   const fields = meta.fields
   const compact = useCompact()
 
-  const range = useMemo<TimeRange>(() => rangeFromParams(params, stock, 2 * DAY), [params, stock])
+  const range = useMemo<TimeRange>(() => rangeFromParams(params, stock, presetOf("h48")), [params, stock])
   const { layout, missing } = useMemo(() => decodeLayout(params, fields), [params, fields])
   // The offset of the comparison; it is no part of the view and stays in the URL on every change the page writes.
   const vs = parseVs(params.get("vs"), range)
@@ -159,7 +159,7 @@ function SeriesView({ meta, stock }: { meta: Meta; stock: NonNullable<Meta["rang
         stock={stock}
         when={when}
         onWhen={(next) => setParams(withWhen(params, next))}
-        onWholeStock={() => update({ range: presetRange(stock, null) })}
+        onWholeStock={() => update({ range: presetRange(stock, presetOf("all")) })}
         onReveal={reveal}
       />
     )
@@ -173,7 +173,7 @@ function SeriesView({ meta, stock }: { meta: Meta; stock: NonNullable<Meta["rang
         empty={ids.length === 0}
         table={show === "table"}
         stock={stock}
-        onWholeStock={() => update({ range: presetRange(stock, null) })}
+        onWholeStock={() => update({ range: presetRange(stock, presetOf("all")) })}
       />
     )
   }

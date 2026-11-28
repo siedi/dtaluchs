@@ -13,8 +13,13 @@ import { navTargets } from "./nav-targets"
 import type { NavTarget } from "./nav-targets"
 import { centredScrollLeft, filled } from "./places"
 
-/** A tab a host adds; `label` is already translated. `icon` is the symbol in the bar below 640 px, a neutral one without it. */
-export type NavItem = { to: string; label: string; end?: boolean; icon?: ReactNode }
+/**
+ * A tab a host adds; `label` is already translated. `icon` is the symbol in the bar below 640 px, a neutral one without it.
+ * `barLabel` is a shorter word for the bar and the sheet "Mehr", where a target has about 68 px at 360 px; the tabs of the
+ * head always show `label`, and the bar keeps `label` as the name a screen reader hears. Take a word that stands in `label`
+ * ("Service" for "Service-CSV"), so speech control finds the target by the word it sees.
+ */
+export type NavItem = { to: string; label: string; barLabel?: string; end?: boolean; icon?: ReactNode }
 
 /** The three places of the header a host fills. */
 export type ShellProps = {

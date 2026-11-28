@@ -218,7 +218,9 @@ export function Entry({ label, field, swatch, value, mark, menu, onRemove, style
       >
         {value}
       </span>
-      <span className="invisible flex items-center group-focus-within:visible group-hover:visible [@media(hover:hover)]:absolute [@media(hover:hover)]:top-0 [@media(hover:hover)]:h-6 [@media(hover:hover)]:right-0 [@media(hover:hover)]:rounded-r-md [@media(hover:hover)]:pl-2 [@media(hover:hover)]:[background:linear-gradient(to_right,transparent,var(--row-bg)_8px)] [@media(hover:none)]:visible">
+      {/* Hidden by opacity, not visibility: during a Tab the focus is nowhere for a moment, and WebKit refuses it to a
+          × that a render in that moment hides (the card of the name closes on blur). */}
+      <span className="pointer-events-none flex items-center opacity-0 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100 [@media(hover:hover)]:absolute [@media(hover:hover)]:top-0 [@media(hover:hover)]:h-6 [@media(hover:hover)]:right-0 [@media(hover:hover)]:rounded-r-md [@media(hover:hover)]:pl-2 [@media(hover:hover)]:[background:linear-gradient(to_right,transparent,var(--row-bg)_8px)]">
         <Button
           type="button"
           variant="ghost"

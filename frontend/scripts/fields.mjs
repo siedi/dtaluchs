@@ -332,29 +332,25 @@ for (const { area, fields, before } of AREAS) {
     await page.close()
   })
 
-  check(`${area}, mit Maus: Tab weiter schließt die Karte, am nächsten Namen erscheint seine (WebKit: Fokus auf den nächsten Namen)`, async (browser) => {
+  check(`${area}, mit Maus: Tab weiter schließt die Karte, am nächsten Namen erscheint seine`, async (browser) => {
     const { page } = await openCards(browser)
     await page.getByRole("button", { name: before }).first().focus()
     await page.keyboard.press("Tab")
     await page.locator(CARD).waitFor()
     expect("erste Karte", (await contentOf(page.locator(CARD))).title, labelOf(first))
     const focused = () => page.evaluate(() => document.activeElement?.getAttribute("aria-label"))
-    await page.keyboard.press("Tab") // Chromium: the button that removes the field, it has no card
+    // The button that removes the field, it has no card. WebKit once put the focus on the body here.
+    await page.keyboard.press("Tab")
+    expect("Fokus am ×", await focused(), `${labelOf(first)} entfernen`)
     await gone(page)
-    if (browser.browserType().name() === "webkit") {
-      // WebKit skips real buttons with Tab and then starts at the top of the page: put the focus on the second name by script (the last input was a key).
-      await nameOf(page, second).focus()
-    } else {
-      await page.keyboard.press("Tab")
-    }
+    await page.keyboard.press("Tab")
     expect("Fokus", await focused(), `${labelOf(second)}: verschieben oder entfernen`)
     await page.locator(CARD).waitFor()
     expect("zweite Karte", (await contentOf(page.locator(CARD))).title, labelOf(second))
     await page.close()
   })
 
-  check(`${area}, mit Maus: Escape schließt die Karte, sie kommt nicht von selbst wieder, mit Fokus weg und zurück erscheint sie erneut (WebKit: Fokus per Skript)`, async (browser) => {
-    const webkitEngine = browser.browserType().name() === "webkit"
+  check(`${area}, mit Maus: Escape schließt die Karte, sie kommt nicht von selbst wieder, mit Fokus weg und zurück erscheint sie erneut`, async (browser) => {
     const { page } = await openCards(browser)
     const focused = () => page.evaluate(() => document.activeElement?.getAttribute("aria-label"))
     const menuButton = page.getByRole("button", { name: before }).first()
@@ -366,13 +362,10 @@ for (const { area, fields, before } of AREAS) {
     expect("Fokus bleibt am Namen", await focused(), `${labelOf(first)}: verschieben oder entfernen`)
     await page.waitForTimeout(700) // longer than the delay of a card that would come back
     await noCard(page, "Karten nach Escape")
-    // WebKit skips real buttons with Tab (and the menu button is one): there the focus moves by script, the last input was a key.
-    if (webkitEngine) await menuButton.focus()
-    else await page.keyboard.press("Shift+Tab")
+    await page.keyboard.press("Shift+Tab")
     expect("Fokus am Knopf des Menüs", await page.evaluate(() => document.activeElement?.getAttribute("aria-label")), before)
     await noCard(page, "Karten am Knopf des Menüs")
-    if (webkitEngine) await nameOf(page, first).focus()
-    else await page.keyboard.press("Tab")
+    await page.keyboard.press("Tab")
     expect("Fokus wieder am Namen", await focused(), `${labelOf(first)}: verschieben oder entfernen`)
     await page.locator(CARD).waitFor()
     await page.close()

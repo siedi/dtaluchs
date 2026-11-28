@@ -85,7 +85,8 @@ export function collect() {
     // `sr-only` text is a clipped 1 x 1 px box with a margin of -1 px: it is not on screen, so no step is measured
     if (r.width <= 1 && r.height <= 1) continue
     const cs = getComputedStyle(el)
-    if (cs.display === "none" || cs.visibility === "hidden") continue
+    // Opacity 0 over the ancestors hides as visibility does (the × of the side column at rest)
+    if (cs.display === "none" || cs.visibility === "hidden" || L.opacity(el) === 0) continue
     if (["SCRIPT", "STYLE", "PATH", "LINE", "CIRCLE", "RECT", "G", "POLYLINE", "SVG"].includes(el.tagName.toUpperCase())) continue
     const slot = el.getAttribute("data-slot")
     const cls = typeof el.className === "string" ? el.className.trim().split(/\s+/)[0] : ""

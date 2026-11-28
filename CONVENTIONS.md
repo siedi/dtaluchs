@@ -6,7 +6,8 @@ How the code of DTA-Luchs looks. The rules apply to every contribution; whatever
 
 - **English:** code and everything public that addresses developers. Code means identifiers, docstrings, comments (also in `Dockerfile`, `compose.yaml`, configuration files and workflows), test names, log messages, API paths and field names in JSON. Public for developers means `CONVENTIONS.md`, `CONTRIBUTING.md`, issue templates and the commits in the public repo.
 - **Values in code are English too:** states, keys and file names in `backend/src` and `frontend/src`.
-- **German:** the user interface, `detail` texts of errors (the frontend shows them), documentation for users (`README.md`, the docs of the Home Assistant app, guides under `docs/`), internal commits and documents. Technical terms stay English.
+- **German:** the user interface, `detail` texts of errors (the frontend shows them), messages to whoever runs a command or script (output, errors and help texts of the CLI, of `./dtaluchs` and of the scripts under `contrib/`, errors of the configuration), documentation for users (`README.md`, the docs of the Home Assistant app, guides under `docs/`), internal commits and documents. Technical terms stay English.
+- **Log message or message:** what goes through `logging` is a log message and English, also when it ends up on the terminal. What the code writes to stdout or stderr for the person at the terminal is a message and German. Not bound to either: texts a library generates (`usage:` and `--help` of argparse) and the output of the check and measuring scripts for development (`frontend/scripts/`).
 - **Write briefly, each statement in one place.** Guidelines, deviation allowed:
 
   | Kind of text | Guideline | What belongs there |

@@ -248,7 +248,12 @@ def main(argv: list[str] | None = None) -> int:
         "import", parents=[common], help="DTA-Dateien aus Pfad und upload/ importieren"
     )
     importer.add_argument("--progress", action="store_true", help="Fortschritt als JSON-Zeilen")
-    importer.add_argument("--trigger", choices=get_args(Trigger), default="cli")
+    importer.add_argument(
+        "--trigger",
+        choices=get_args(Trigger),
+        default="cli",
+        help="Anlass des Laufs, steht im Protokoll",
+    )
     importer.add_argument(
         "--fetch", action="store_true", help="vor dem Lesen von der Steuerung abrufen"
     )
@@ -257,7 +262,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     fetcher.add_argument("--address", help="Host oder IP der Steuerung, geht der Einstellung vor")
     openapi = sub.add_parser("openapi", parents=[common], help="OpenAPI-Dokument schreiben")
-    openapi.add_argument("--out", type=Path, default=REPO_ROOT / "frontend" / "openapi.json")
+    openapi.add_argument(
+        "--out",
+        type=Path,
+        default=REPO_ROOT / "frontend" / "openapi.json",
+        help="Zieldatei, sonst frontend/openapi.json",
+    )
     args = parser.parse_args(argv)
 
     try:

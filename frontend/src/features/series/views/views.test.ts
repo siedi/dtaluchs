@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { keepShow } from "@/shared/show/show"
-import { DAY, presetRange } from "@/shared/time/range"
+import { DAY, presetOf, presetRange } from "@/shared/time/range"
 import type { Layout } from "../types"
 import { searchOf } from "../use-view-target"
 import type { View } from "./types"
@@ -28,13 +28,13 @@ const LAYOUT: Layout = {
 
 describe("isChanged", () => {
   it("gleiche Zusammenstellung, relativer Zeitraum nach neuem Import: nicht geändert", () => {
-    expect(isChanged(VIEW, LAYOUT, presetRange(STOCK, 2 * DAY), STOCK, FIELDS)).toBe(false)
-    expect(isChanged(VIEW, LAYOUT, presetRange(LATER, 2 * DAY), LATER, FIELDS)).toBe(false)
+    expect(isChanged(VIEW, LAYOUT, presetRange(STOCK, presetOf("h48")), STOCK, FIELDS)).toBe(false)
+    expect(isChanged(VIEW, LAYOUT, presetRange(LATER, presetOf("h48")), LATER, FIELDS)).toBe(false)
   })
 
   it("anderer Farbplatz: geändert", () => {
     const other = { ...LAYOUT, charts: [{ items: [{ id: "flow_temp", slot: 3 }, { id: "return_temp", slot: 1 }] }] }
-    expect(isChanged(VIEW, other, presetRange(STOCK, 2 * DAY), STOCK, FIELDS)).toBe(true)
+    expect(isChanged(VIEW, other, presetRange(STOCK, presetOf("h48")), STOCK, FIELDS)).toBe(true)
   })
 
   it("anderer fester Zeitraum: geändert, derselbe: nicht geändert", () => {
@@ -44,29 +44,29 @@ describe("isChanged", () => {
   })
 
   it("andere Schnellwahl, andere Lage des Signalbereichs: geändert", () => {
-    expect(isChanged(VIEW, LAYOUT, presetRange(STOCK, 7 * DAY), STOCK, FIELDS)).toBe(true)
-    expect(isChanged(VIEW, { ...LAYOUT, signalsAt: 0 }, presetRange(STOCK, 2 * DAY), STOCK, FIELDS)).toBe(true)
+    expect(isChanged(VIEW, LAYOUT, presetRange(STOCK, presetOf("d7")), STOCK, FIELDS)).toBe(true)
+    expect(isChanged(VIEW, { ...LAYOUT, signalsAt: 0 }, presetRange(STOCK, presetOf("h48")), STOCK, FIELDS)).toBe(true)
   })
 
   it("Felder, die der Bestand nicht hat, zählen nicht als Änderung", () => {
     const withGone = { ...VIEW, signals: [...VIEW.signals, { id: "gone", slot: 1 }] }
-    expect(isChanged(withGone, LAYOUT, presetRange(STOCK, 2 * DAY), STOCK, FIELDS)).toBe(false)
+    expect(isChanged(withGone, LAYOUT, presetRange(STOCK, presetOf("h48")), STOCK, FIELDS)).toBe(false)
   })
 
   it("Kalenderzeitraum, der einer Schnellwahl gleicht: nicht geändert", () => {
     // The stock starts on 1 January, so "Dieses Jahr" equals "alles" and matchRange answers "all".
     const year = { ...VIEW, range: { preset: "year" as const } }
     expect(isChanged(year, LAYOUT, rangeOfView(year.range, STOCK), STOCK, FIELDS)).toBe(false)
-    expect(isChanged(year, LAYOUT, presetRange(STOCK, 2 * DAY), STOCK, FIELDS)).toBe(true)
+    expect(isChanged(year, LAYOUT, presetRange(STOCK, presetOf("h48")), STOCK, FIELDS)).toBe(true)
   })
 })
 
 describe("savedRange", () => {
   it("relativ mit dem Schlüssel der Schnellwahl oder des Kalenderzeitraums, sonst fest", () => {
-    expect(savedRange(presetRange(STOCK, 7 * DAY), STOCK, true)).toEqual({ preset: "d7" })
+    expect(savedRange(presetRange(STOCK, presetOf("d7")), STOCK, true)).toEqual({ preset: "d7" })
     expect(savedRange(rangeOfView({ preset: "last_month" }, STOCK), STOCK, true)).toEqual({ preset: "last_month" })
     expect(savedRange({ from: 1000, to: 2000 }, STOCK, true)).toEqual({ from: 1000, to: 2000 })
-    expect(savedRange(presetRange(STOCK, 7 * DAY), STOCK, false)).toEqual(presetRange(STOCK, 7 * DAY))
+    expect(savedRange(presetRange(STOCK, presetOf("d7")), STOCK, false)).toEqual(presetRange(STOCK, presetOf("d7")))
   })
 })
 
@@ -81,9 +81,9 @@ describe("unsavedChange", () => {
 describe("the comparison offset and views", () => {
   // `vs` is no part of a view: neither a saved range nor the test for "geändert" takes it.
   it("a view and its range carry no vs, so saving and the test for a change cannot see it", () => {
-    expect(Object.keys(savedRange(presetRange(STOCK, 2 * DAY), STOCK, true))).toEqual(["preset"])
+    expect(Object.keys(savedRange(presetRange(STOCK, presetOf("h48")), STOCK, true))).toEqual(["preset"])
     expect(Object.keys(savedRange({ from: 1000, to: 2000 }, STOCK, false))).toEqual(["from", "to"])
-    expect(isChanged(VIEW, LAYOUT, presetRange(STOCK, 2 * DAY), STOCK, FIELDS)).toBe(false)
+    expect(isChanged(VIEW, LAYOUT, presetRange(STOCK, presetOf("h48")), STOCK, FIELDS)).toBe(false)
   })
 
   it("the search of a loaded view keeps the vs of the page", () => {

@@ -12,7 +12,7 @@ type Stock = { first_ts: number; last_ts: number }
 export function rangeOfView(range: ViewRange, stock: Stock): TimeRange {
   if (!("preset" in range)) return { from: range.from, to: range.to }
   const preset = PRESETS.find((p) => p.key === range.preset)
-  if (preset) return presetRange(stock, preset.span)
+  if (preset) return presetRange(stock, preset)
   return calendarRange(range.preset as CalendarKey, stock)
 }
 

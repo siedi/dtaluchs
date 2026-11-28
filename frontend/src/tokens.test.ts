@@ -29,13 +29,33 @@ const TOKENS: Record<string, [light: string, dark: string]> = {
 // Series palette.
 const SERIES: Record<string, [string, string]> = {
   "--series-1": ["#2a78d6", "#3987e5"],
-  "--series-2": ["#eb6834", "#d95926"],
-  "--series-3": ["#0aa975", "#199e70"],
-  "--series-4": ["#c88805", "#c98500"],
-  "--series-5": ["#de729b", "#d55181"],
+  "--series-2": ["#e4622d", "#d95926"],
+  "--series-3": ["#019d6c", "#199e70"],
+  "--series-4": ["#bf7e00", "#c98500"],
+  "--series-5": ["#d26790", "#d55181"],
   "--series-6": ["#008300", "#008300"],
   "--series-7": ["#6250d6", "#9085e9"],
   "--series-8": ["#e34948", "#e66767"],
+}
+
+/** Distance of two #rrggbb colours in OKLab, × 100 (Björn Ottosson's matrices). */
+function deltaE(a: string, b: string): number {
+  const oklab = (hex: string) => {
+    const [r, g, bl] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    }) as [number, number, number]
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * bl)
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * bl)
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * bl)
+    return [
+      0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    ]
+  }
+  const [x, y] = [oklab(a), oklab(b)]
+  return 100 * Math.hypot(x[0]! - y[0]!, x[1]! - y[1]!, x[2]! - y[2]!)
 }
 
 /** The declarations of the first rule with this exact selector, as name to value without spaces. */
@@ -57,10 +77,23 @@ describe("tokens of theme.css", () => {
     expect(dark.get(name)).toBe(d.replace(/\s+/g, "").toLowerCase())
   })
 
-  it("gives every series colour 3:1 on --surface, light and dark", () => {
+  // Most charts stand on the page (--bg), the small distributions of field statistics and figures in a table (--surface).
+  it("gives every series colour 3:1 on --bg and on --surface, light and dark", () => {
     for (const [name, [l, d]] of Object.entries(SERIES)) {
-      expect(contrast(l, TOKENS["--surface"]![0]), `${name} light`).toBeGreaterThanOrEqual(3)
-      expect(contrast(d, TOKENS["--surface"]![1]), `${name} dark`).toBeGreaterThanOrEqual(3)
+      for (const surface of ["--bg", "--surface"]) {
+        expect(contrast(l, TOKENS[surface]![0]), `${name} light on ${surface}`).toBeGreaterThanOrEqual(3)
+        expect(contrast(d, TOKENS[surface]![1]), `${name} dark on ${surface}`).toBeGreaterThanOrEqual(3)
+      }
+    }
+  })
+
+  // A selected or marked element in --accent next to a curve: the nearest series (orange, yellow, red) stay apart.
+  it("keeps --accent at least ΔE 15 (OKLab × 100) from series 2, 4 and 8, light and dark", () => {
+    const [accentLight, accentDark] = TOKENS["--accent"]!
+    for (const name of ["--series-2", "--series-4", "--series-8"]) {
+      const [l, d] = SERIES[name]!
+      expect(deltaE(accentLight, l), `${name} light`).toBeGreaterThanOrEqual(15)
+      expect(deltaE(accentDark, d), `${name} dark`).toBeGreaterThanOrEqual(15)
     }
   })
 

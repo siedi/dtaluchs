@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest"
-import { CALENDAR, calendarRange, inBounds, matchRange, MAX_TS, monthOf, presetRange, PRESETS, rangeFromParams, type CalendarKey, type Preset } from "./range"
+import { CALENDAR, calendarRange, inBounds, matchRange, MAX_TS, monthOf, presetOf, presetRange, PRESETS, rangeFromParams, type CalendarKey, type Preset } from "./range"
 import { fromLocal, setZone } from "./zone"
 
 const stock = { first_ts: 1000, last_ts: 200_000 }
+const DAY_SPAN = { key: "d1", span: 86_400 }
 
 // The zone of the installation, whatever `TZ` of the process says.
 beforeEach(() => setZone("Europe/Berlin"))
@@ -13,22 +14,22 @@ describe("time range", () => {
   })
 
   it("ends a preset one second after the last record", () => {
-    expect(presetRange(stock, 86_400)).toEqual({ from: 200_001 - 86_400, to: 200_001 })
-    expect(presetRange(stock, null)).toEqual({ from: 1000, to: 200_001 })
-    expect(presetRange(stock, 10_000_000)).toEqual({ from: 1000, to: 200_001 })
+    expect(presetRange(stock, { key: "s", span: 86_400 })).toEqual({ from: 200_001 - 86_400, to: 200_001 })
+    expect(presetRange(stock, presetOf("all"))).toEqual({ from: 1000, to: 200_001 })
+    expect(presetRange(stock, { key: "s", span: 10_000_000 })).toEqual({ from: 1000, to: 200_001 })
   })
 
   it("reads the range from the URL, else falls back to a preset", () => {
-    expect(rangeFromParams(new URLSearchParams("from=10&to=20"), stock, 86_400)).toEqual({ from: 10, to: 20 })
+    expect(rangeFromParams(new URLSearchParams("from=10&to=20"), stock, DAY_SPAN)).toEqual({ from: 10, to: 20 })
     for (const bad of ["", "from=20&to=10", "from=x&to=20", "from=-1&to=20", `from=0&to=${2 ** 32 + 1}`,
       "from=&to=20", "from=%20&to=20", "from=0x10&to=20", "from=1e3&to=2000", "from=1.5&to=20", "from=10&to=", "from=10"]) {
-      expect(rangeFromParams(new URLSearchParams(bad), stock, 86_400)).toEqual(presetRange(stock, 86_400))
+      expect(rangeFromParams(new URLSearchParams(bad), stock, DAY_SPAN)).toEqual(presetRange(stock, DAY_SPAN))
     }
   })
 
   it("has one bound for the URL and the fields: 0 to MAX_TS, both included, like the server", () => {
     expect([-1, 0, MAX_TS, MAX_TS + 1].map(inBounds)).toEqual([false, true, true, false])
-    expect(rangeFromParams(new URLSearchParams(`from=0&to=${MAX_TS}`), stock, 86_400)).toEqual({ from: 0, to: MAX_TS })
+    expect(rangeFromParams(new URLSearchParams(`from=0&to=${MAX_TS}`), stock, DAY_SPAN)).toEqual({ from: 0, to: MAX_TS })
   })
 
   it("shows the month of a time in the zone of the installation", () => {
@@ -96,14 +97,46 @@ describe("calendar ranges", () => {
   })
 
   it("names the preset or calendar period a range equals, the preset first", () => {
-    const presets: readonly Preset[] = [{ key: "h48", span: 2 * 86_400 }, { key: "all", span: null }]
-    expect(matchRange(presetRange(wed, 2 * 86_400), wed, presets)).toBe("h48")
+    const presets: readonly Preset[] = [{ key: "h48", span: 2 * 86_400 }, { key: "all" }]
+    expect(matchRange(presetRange(wed, presetOf("h48")), wed, presets)).toBe("h48")
     expect(matchRange(calendarRange("last_month", wed), wed, presets)).toBe("last_month")
     expect(matchRange(calendarRange("all", wed), wed, presets)).toBe("all")
     expect(matchRange({ from: 1, to: 2 }, wed, presets)).toBeNull()
     // a short stock: "today" equals the presets "h48" and "all", the first preset wins
     const day = { first_ts: loc(2026, 10, 14), last_ts: loc(2026, 10, 14, 5) }
     expect(matchRange(calendarRange("today", day), day, presets)).toBe("h48")
+  })
+})
+
+describe("presets in whole days", () => {
+  it("keeps 48 h a duration and starts 7 T, 30 T and 1 J at 00:00 of the first day", () => {
+    const to = wed.last_ts + 1
+    expect(presetRange(wed, presetOf("h48"))).toEqual({ from: to - 2 * 86_400, to })
+    // Wednesday 14.10. 09:43: seven calendar days are 8.10. to 14.10., the last one cut at the last record
+    expect(presetRange(wed, presetOf("d7"))).toEqual({ from: loc(2026, 10, 8), to })
+    expect(presetRange(wed, presetOf("d30"))).toEqual({ from: loc(2026, 9, 15), to })
+    expect(presetRange(wed, presetOf("y1"))).toEqual({ from: loc(2025, 10, 15), to })
+  })
+
+  it("counts days, not hours, across the change to winter time", () => {
+    // 25.10.2026 has 25 hours; seven days from 22.10. to 28.10. 06:00 are 6 days, 7 hours.
+    const stock = { first_ts: first, last_ts: loc(2026, 10, 28, 6) }
+    const r = presetRange(stock, presetOf("d7"))
+    expect(r.from).toBe(loc(2026, 10, 22))
+    expect(r.to - r.from).toBe(6 * 86_400 + 7 * 3600 + 1)
+  })
+
+  it("starts the first day at local midnight, also just after it, and never before the stock", () => {
+    // 15.10. 00:05 in Berlin is 14.10. 22:05 UTC: the day is the 15th
+    const early = { first_ts: first, last_ts: loc(2026, 10, 15, 0, 5) }
+    expect(presetRange(early, presetOf("d7")).from).toBe(loc(2026, 10, 9))
+    const short = { first_ts: loc(2026, 10, 12, 7), last_ts: wed.last_ts }
+    expect(presetRange(short, presetOf("d7")).from).toBe(short.first_ts)
+  })
+
+  it("names the range a whole-day preset gives", () => {
+    expect(matchRange(presetRange(wed, presetOf("d7")), wed, PRESETS)).toBe("d7")
+    expect(matchRange({ from: wed.last_ts + 1 - 7 * 86_400, to: wed.last_ts + 1 }, wed, PRESETS)).toBeNull()
   })
 })
 

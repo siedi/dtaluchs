@@ -761,8 +761,8 @@
     --warn: oklch(0.75 0.16 75);
     --crit: oklch(0.58 0.22 27);
     /* Categorical series palette from the dataviz skill */
-    --series-1: #2a78d6; --series-2: #eb6834; --series-3: #0aa975; --series-4: #c88805;
-    --series-5: #de729b; --series-6: #008300; --series-7: #6250d6; --series-8: #e34948;
+    --series-1: #2a78d6; --series-2: #e4622d; --series-3: #019d6c; --series-4: #bf7e00;
+    --series-5: #d26790; --series-6: #008300; --series-7: #6250d6; --series-8: #e34948;
     --gap: rgba(107, 95, 84, .16);
     /* Opacity of the band between both COPs */
     --band-alpha: 0.22;
